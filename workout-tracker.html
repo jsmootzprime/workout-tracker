@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout Tracker</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa3b2; --accent:#4f8cff; --up:#2ecc71; --same:#f1c40f; --down:#e74c3c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { margin:0 0 4px; font-size:26px; } h2 { font-size:18px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat { background:#11141a; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:22px; } .stat span { color:var(--muted); font-size:13px; }
+  button, select, input { font:inherit; color:var(--text); background:#11141a; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  button { cursor:pointer; } button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.ghost { background:transparent; } button.tiny { padding:4px 8px; font-size:13px; }
+  input[type=number] { width:80px; }
+  .ex { border-top:1px solid var(--line); padding:12px 0; }
+  .ex h3 { margin:0 0 6px; font-size:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+  .last { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .set { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px; }
+  .set label { color:var(--muted); font-size:13px; width:44px; }
+  .badge { font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; }
+  .up { background:rgba(46,204,113,.15); color:var(--up); } .same { background:rgba(241,196,15,.15); color:var(--same); }
+  .down { background:rgba(231,76,60,.15); color:var(--down); } .new { background:rgba(79,140,255,.15); color:var(--accent); }
+  .hist { border-top:1px solid var(--line); padding:10px 0; }
+  .hist-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+  .hist ul { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
+  .hist li span.badge { margin-left:6px; }
+  .muted { color:var(--muted); font-size:13px; }
+
+  tr.set { display:table-row; }
+  table { width:100%; border-collapse:collapse; margin-bottom:6px; }
+  th { text-align:left; color:var(--muted); font-weight:500; font-size:13px; padding:4px 6px; }
+  td { padding:4px 6px; } td.setn { color:var(--muted); font-size:13px; width:56px; }
+  .fld { display:flex; gap:4px; } .fld input { width:100%; min-width:60px; font-size:17px; padding:10px; }
+  .mic { padding:6px 8px; background:transparent; } .mic.on { background:var(--down); border-color:var(--down); }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .tabs button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .just-saved { outline:2px solid var(--accent); border-radius:10px; padding:10px; }
+  .warn { color:var(--same); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Workout Tracker</h1>
+  <p class="sub">At least three days per Sunday-to-Saturday week, alternating A and B. Type or speak your weight and reps for each set (type = to copy the set above); every lift is compared to the last time you did it.</p>
+  <div class="card"><div class="stats" id="stats"></div></div>
+  <div class="card">
+    <div class="row"><label class="muted">Date <input type="date" id="dateIn"></label><span class="muted" id="nextHint"></span></div>
+    <div class="tabs" style="margin-top:12px"><button type="button" data-tab="A">Workout A</button><button type="button" data-tab="B">Workout B</button></div>
+  </div>
+
+  <section class="card workout" id="wA" data-workout="A">
+    <h2>Workout A</h2>
+    <p class="muted">Squat, Bench Press, Deadlift, Lat Pulldown</p>
+    <div class="ex" data-name="Squat">
+      <h3>1. Squat <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Bench Press">
+      <h3>2. Bench Press <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Deadlift">
+      <h3>3. Deadlift <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Lat Pulldown">
+      <h3>4. Lat Pulldown <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary save" type="button">Save Workout A</button>
+      <span class="muted msg"></span>
+    </div>
+  </section>
+
+  <section class="card workout" id="wB" data-workout="B">
+    <h2>Workout B</h2>
+    <p class="muted">Squat, Shoulder Press, Deadlift, Bent-Over Row</p>
+    <div class="ex" data-name="Squat">
+      <h3>1. Squat <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Shoulder Press">
+      <h3>2. Shoulder Press <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Deadlift">
+      <h3>3. Deadlift <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Bent-Over Row">
+      <h3>4. Bent-Over Row <span class="badge"></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary save" type="button">Save Workout B</button>
+      <span class="muted msg"></span>
+    </div>
+  </section>
+  <div class="card">
+    <h2>History</h2>
+    <div id="history"><p class="muted">Your sessions will show up here once you save one.</p></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost tiny" id="exportBtn" type="button">Export data</button>
+      <label class="muted">Import <input type="file" id="importIn" accept="application/json"></label>
+    </div>
+  </div>
+</main>
+<script>
+const KEY = "workoutTracker.v1";
+let storageOk = true;
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+  catch (e) { storageOk = false; return []; }
+}
+let sessions = loadData();
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(sessions)); storageOk = true; }
+  catch (e) { storageOk = false; }
+};
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = () => ymd(new Date());
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sortedDesc = () => [...sessions].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
+const nextWorkout = () => { const s = sortedDesc()[0]; return s ? (s.workout === "A" ? "B" : "A") : "A"; };
+const fmtSets = sets => sets.map(s => `${s.w}×${s.r}`).join(", ");
+function priorExercise(name, list) { for (const s of list) { const e = s.exercises.find(x => x.name === name && x.sets.length); if (e) return e; } return null; }
+
+// Progressive overload check, set by set vs. last time
+function compare(cur, prev) {
+  if (!prev) return { k:"new", label:"First log" };
+  let better = false, worse = false;
+  const n = Math.max(cur.length, prev.sets.length);
+  for (let i = 0; i < n; i++) {
+    const c = cur[i], p = prev.sets[i];
+    if (c && !p) { better = true; continue; }
+    if (!c && p) { worse = true; continue; }
+    if (c.w > p.w) better = true; else if (c.w < p.w) worse = true;
+    else if (c.r > p.r) better = true; else if (c.r < p.r) worse = true;
+  }
+  if (better && !worse) return { k:"up", label:"Progressed" };
+  if (better && worse) return { k:"up", label:"Mixed, some progress" };
+  if (worse) return { k:"down", label:"Below last time" };
+  return { k:"same", label:"Same as last time" };
+}
+
+const num = v => parseFloat(String(v).replace(/[^0-9.]/g, ""));
+function readEx(ex) {
+  return [...ex.querySelectorAll(".set")].map(r => ({ w: num(r.querySelector(".w").value), r: Math.round(num(r.querySelector(".r").value)) }))
+    .filter(s => !isNaN(s.w) && !isNaN(s.r) && s.r > 0);
+}
+function live() {
+  const before = sortedDesc();
+  document.querySelectorAll(".ex").forEach(ex => {
+    const b = ex.querySelector(".badge"), sets = readEx(ex);
+    if (!sets.length) { b.className = "badge"; b.textContent = ""; return; }
+    const c = compare(sets, priorExercise(ex.dataset.name, before));
+    b.className = "badge " + c.k; b.textContent = c.label;
+  });
+}
+function prefill() {
+  const before = sortedDesc();
+  document.querySelectorAll(".ex").forEach(ex => {
+    const prev = priorExercise(ex.dataset.name, before);
+    ex.querySelector(".last").textContent = prev ? "Last time: " + fmtSets(prev.sets) + " lb. Beat it by one rep or a little weight." : "No previous log yet";
+    ex.querySelectorAll(".set input").forEach(i => i.value = "");
+    if (prev) {
+      const tb = ex.querySelector(".sets");
+      while (tb.children.length < prev.sets.length) addSet(ex);
+      prev.sets.forEach((s, i) => { tb.children[i].querySelector(".w").placeholder = s.w; tb.children[i].querySelector(".r").placeholder = s.r; });
+    }
+  });
+  live();
+}
+function addSet(ex) {
+  const tb = ex.querySelector(".sets"), row = tb.lastElementChild.cloneNode(true);
+  row.querySelectorAll("input").forEach(i => { i.value = ""; });
+  row.querySelector(".setn").textContent = "Set " + (tb.children.length + 1);
+  tb.appendChild(row); wireMics(row);
+}
+document.querySelectorAll(".add").forEach(b => b.onclick = () => addSet(b.closest(".ex")));
+// "=" copies the same box from the set above, within this exercise only
+function copyAbove(input) {
+  if (!input.matches(".set input") || !input.value.includes("=")) return;
+  const row = input.closest(".set"), prevRow = row.previousElementSibling;
+  const field = input.classList.contains("w") ? ".w" : ".r";
+  const src = prevRow && prevRow.closest(".sets") === row.closest(".sets") ? prevRow.querySelector(field) : null;
+  input.value = src && src.value.trim() ? src.value : "";
+}
+document.addEventListener("input", e => { copyAbove(e.target); live(); });
+
+// Voice input
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const words = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20};
+function wireMics(root) {
+  root.querySelectorAll(".mic").forEach(btn => {
+    if (!SR) { btn.title = "Use your keyboard's dictation key in this browser"; btn.onclick = () => btn.previousElementSibling.focus(); return; }
+    btn.onclick = () => {
+      const input = btn.previousElementSibling, rec = new SR();
+      rec.lang = "en-US"; rec.interimResults = false; btn.classList.add("on");
+      rec.onresult = e => {
+        let t = e.results[0][0].transcript.toLowerCase().replace(/\b(\w+)\b/g, m => m in words ? words[m] : m);
+        const n = t.match(/[0-9]+(\.[0-9]+)?/); input.value = n ? n[0] : t; live();
+      };
+      rec.onend = () => btn.classList.remove("on"); rec.start();
+    };
+  });
+}
+wireMics(document);
+
+function showTab(w) {
+  document.querySelectorAll(".workout").forEach(s => s.style.display = s.dataset.workout === w ? "" : "none");
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === w));
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+document.querySelectorAll(".save").forEach(btn => btn.onclick = () => {
+  const sec = btn.closest(".workout"), msg = sec.querySelector(".msg");
+  const exercises = [...sec.querySelectorAll(".ex")].map(ex => ({ name: ex.dataset.name, sets: readEx(ex) }));
+  if (!exercises.some(e => e.sets.length)) { msg.textContent = "Add at least one set first."; return; }
+  sessions.push({ id: Date.now(), date: document.getElementById("dateIn").value || today(), workout: sec.dataset.workout, exercises });
+  save();
+  renderStats();
+  renderHistory();
+  prefill();
+  document.getElementById("nextHint").textContent = `Up next: Workout ${nextWorkout()}`;
+  if (!storageOk) msg.textContent = "Saved on this screen, but this browser won’t keep it after you close the page. Open this file in Safari and add it to your Home Screen.";
+  else msg.textContent = "Saved. Your session is in History below.";
+  const first = document.querySelector("#history .hist");
+  if (first) {
+    first.classList.add("just-saved");
+    first.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+
+function renderHistory() {
+  const list = sortedDesc(), el = document.getElementById("history");
+  if (!list.length) return;
+  el.innerHTML = list.map((s, idx) => `<div class="hist"><div class="hist-head"><b>${s.date} · Workout ${s.workout}</b>
+    <button class="ghost tiny del" data-id="${s.id}" type="button">Delete</button></div>
+    <ul>${s.exercises.filter(e => e.sets.length).map(e => { const c = compare(e.sets, priorExercise(e.name, list.slice(idx + 1)));
+      return `<li>${esc(e.name)}: ${fmtSets(e.sets)} lb <span class="badge ${c.k}">${c.label}</span></li>`; }).join("")}</ul></div>`).join("");
+  el.querySelectorAll(".del").forEach(b => b.onclick = () => { if (!confirm("Delete this session?")) return; sessions = sessions.filter(s => s.id !== +b.dataset.id); save(); renderAll(); });
+}
+const weekStart = d => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() - x.getDay()); return ymd(x); };
+function renderStats() {
+  const wk = weekStart(today()), list = sortedDesc();
+  const thisWeek = sessions.filter(s => weekStart(s.date) === wk).length;
+  let prog = 0, same = 0;
+  list.forEach((s, idx) => s.exercises.forEach(e => { if (!e.sets.length) return; const c = compare(e.sets, priorExercise(e.name, list.slice(idx + 1)));
+    if (c.k === "up") prog++; else if (c.k === "same") same++; }));
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><b>${thisWeek} / 3</b><span>Sessions this week (Sun–Sat)</span></div>
+    <div class="stat"><b>${nextWorkout()}</b><span>Next workout</span></div>
+    <div class="stat"><b>${prog}</b><span>Lifts progressed</span></div>
+    <div class="stat"><b>${same}</b><span>Lifts held the same</span></div>`;
+}
+function renderAll() {
+  renderStats(); renderHistory(); prefill();
+  document.getElementById("nextHint").textContent = `Up next: Workout ${nextWorkout()}`;
+  showTab(nextWorkout());
+}
+document.getElementById("exportBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(sessions, null, 2)], {type:"application/json"}));
+  a.download = "workouts-" + today() + ".json"; a.click();
+};
+document.getElementById("importIn").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { sessions = JSON.parse(t); save(); renderAll(); }); };
+document.getElementById("dateIn").value = today();
+renderAll();
+if (!storageOk) {
+  const el = document.getElementById("history");
+  const note = document.createElement("p");
+  note.className = "warn";
+  note.textContent = "This browser isn’t saving your log between visits. Open this file in Safari and add it to your Home Screen so History stays put.";
+  el.prepend(note);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jeremy's Trackers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Jeremy's Trackers</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa3b2; --accent:#4f8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:820px; margin:0 auto; padding:28px 16px 60px; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .links { display:flex; flex-direction:column; gap:14px; }
+  a.btn {
+    display:block; text-align:center; text-decoration:none;
+    background:var(--accent); color:#fff; font-weight:700; font-size:20px;
+    padding:22px 16px; border-radius:14px;
+  }
+  a.btn.secondary { background:var(--card); border:1px solid var(--line); color:var(--text); }
+  .hint { color:var(--muted); font-size:13px; margin-top:24px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jeremy's Trackers</h1>
+  <p class="sub">Pick a tracker to log a session. On iPhone, open this page in Safari, then Share &rarr; Add to Home Screen.</p>
+  <div class="links">
+    <a class="btn" href="workout-tracker.html">Workout Tracker</a>
+    <a class="btn secondary" href="incline-walking.html">Incline Walking</a>
+  </div>
+  <p class="hint">Your logs stay in this browser on this phone. Use Export in each tracker now and then so you have a backup.</p>
+</main>
+</body>
+</html>
