@@ -38,11 +38,15 @@
   .just-saved { outline:2px solid var(--accent); border-radius:10px; padding:10px; }
   .warn { color:var(--same); }
   @media (max-width:420px) { .fields { grid-template-columns:1fr; } }
+  .syncbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
+  .syncbar .ok { color:var(--up); } .syncbar .warn { color:var(--same); }
+  .syncbar button { padding:6px 10px; font-size:14px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Incline Walking</h1>
+  <div class="syncbar" id="syncBar"><span id="syncStatus">Saving on this device only.</span><button type="button" id="syncBtn">Sign in with Google</button></div>
   <p class="sub">Two walks per Sunday-to-Saturday week. Log time, incline, and speed for each phase, type or speak the numbers, and type = to copy the same box from the phase above.</p>
 
   <div class="card"><div class="stats" id="stats"></div></div>
@@ -115,10 +119,13 @@ function loadData() {
 }
 let walks = loadData();
 let vest = "no";
-const save = () => {
-  try { localStorage.setItem(KEY, JSON.stringify(walks)); storageOk = true; }
+const DEL_KEY = KEY + ".deleted";
+let deletedIds = (() => { try { return JSON.parse(localStorage.getItem(DEL_KEY) || "[]"); } catch (e) { return []; } })();
+const writeLocal = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(walks)); localStorage.setItem(DEL_KEY, JSON.stringify(deletedIds)); storageOk = true; }
   catch (e) { storageOk = false; }
 };
+const save = () => { writeLocal(); if (window.cloudPush) window.cloudPush(); };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = () => ymd(new Date());
 const sortedDesc = () => [...walks].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
@@ -203,7 +210,7 @@ function prefill() {
 document.getElementById("saveBtn").onclick = () => {
   const w = current(), msg = document.getElementById("saveMsg");
   if (!Object.values(w.phases).some(Boolean)) { msg.textContent = "Fill in at least one phase first."; return; }
-  walks.push({ id: Date.now(), date: document.getElementById("dateIn").value || today(), ...w });
+  walks.push({ id: Date.now(), updatedAt: Date.now(), date: document.getElementById("dateIn").value || today(), ...w });
   save();
   renderStats();
   renderHistory();
@@ -219,14 +226,14 @@ document.getElementById("saveBtn").onclick = () => {
 
 function renderHistory() {
   const list = sortedDesc(), el = document.getElementById("history");
-  if (!list.length) return;
+  if (!list.length) { el.innerHTML = '<p class="muted">Your walks will show up here once you save one.</p>'; return; }
   el.innerHTML = list.map((w, idx) => {
     const c = compare(w, list[idx + 1]);
     return `<div class="hist"><div class="hist-head"><b>${w.date} · ${vestTxt(w)} ${c ? `<span class="badge ${c.k}">${c.label}</span>` : ""}</b>
       <button class="ghost tiny del" data-id="${w.id}" type="button">Delete</button></div>
       <ul>${PHASES.filter(([k]) => w.phases[k]).map(([k, n]) => `<li>${n}: ${fmtPhase(w.phases[k])}</li>`).join("")}</ul></div>`;
   }).join("");
-  el.querySelectorAll(".del").forEach(b => b.onclick = () => { if (!confirm("Delete this walk?")) return; walks = walks.filter(w => w.id !== +b.dataset.id); save(); renderAll(); });
+  el.querySelectorAll(".del").forEach(b => b.onclick = () => { if (!confirm("Delete this walk?")) return; deletedIds.push(String(b.dataset.id)); walks = walks.filter(w => String(w.id) !== b.dataset.id); save(); renderAll(); });
 }
 const weekStart = d => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() - x.getDay()); return ymd(x); };
 function renderStats() {
@@ -246,7 +253,14 @@ document.getElementById("exportBtn").onclick = () => {
   a.href = URL.createObjectURL(new Blob([JSON.stringify(walks, null, 2)], {type:"application/json"}));
   a.download = "incline-walks-" + today() + ".json"; a.click();
 };
-document.getElementById("importIn").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { walks = JSON.parse(t); save(); renderAll(); }); };
+document.getElementById("importIn").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => {
+  // Import adds to what's already here (it never wipes sessions on other devices)
+  let incoming; try { incoming = JSON.parse(t); } catch (err) { alert("That file isn't a valid export."); return; }
+  if (!Array.isArray(incoming)) { alert("That file isn't a valid export."); return; }
+  const byId = new Map(walks.map(x => [String(x.id), x]));
+  incoming.forEach((x, i) => { if (!x || !x.date) return; if (x.id == null) x.id = Date.now() + i; byId.set(String(x.id), x); deletedIds = deletedIds.filter(d => String(d) !== String(x.id)); });
+  walks = [...byId.values()]; save(); renderAll();
+}); };
 document.getElementById("dateIn").value = today();
 renderAll();
 if (!storageOk) {
@@ -256,6 +270,19 @@ if (!storageOk) {
   note.textContent = "This browser isn’t saving your log between visits. Open this file in Safari and add it to your Home Screen so History stays put.";
   el.prepend(note);
 }
+// Hooks for firebase-sync.js (cross-device sync). Without it, everything stays local.
+window.trackerStore = {
+  docName: "incline",
+  get: () => ({ items: walks, deleted: deletedIds }),
+  set: state => { walks = state.items; deletedIds = state.deleted; writeLocal(); refreshFromCloud(); }
+};
+// Redraw after another device changes the log, without wiping anything typed in right now
+function refreshFromCloud() {
+  const typing = [...document.querySelectorAll(".phase input, #vestWt")].some(i => i.value.trim()) || vest === "yes";
+  if (!typing) { renderAll(); return; }
+  renderStats(); renderHistory(); live();
+}
 </script>
+<script type="module" src="firebase-sync.js?v=1"></script>
 </body>
 </html>
