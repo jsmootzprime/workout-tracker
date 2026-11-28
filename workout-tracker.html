@@ -285,17 +285,27 @@ function prefill() {
     const prev = priorExercise(ex.dataset.name, before);
     ex.querySelector(".last").textContent = prev ? "Last time: " + fmtSets(prev.sets) + " lb. Beat it by one rep or a little weight." : "No previous log yet";
     ex.querySelectorAll(".set input").forEach(i => i.value = "");
-    if (prev) {
-      const tb = ex.querySelector(".sets");
-      while (tb.children.length < prev.sets.length) addSet(ex);
-      prev.sets.forEach((s, i) => { tb.children[i].querySelector(".w").placeholder = s.w; tb.children[i].querySelector(".r").placeholder = s.r; });
-    }
+    const tb = ex.querySelector(".sets");
+    if (prev) while (tb.children.length < prev.sets.length) addSet(ex);
+    [...tb.children].forEach((row, i) => {
+      // Only the first set shows last time's numbers (or 0 if this lift is new). Other rows stay as faint labels.
+      if (i === 0) {
+        const s = prev && prev.sets[0];
+        row.querySelector(".w").placeholder = s ? s.w : 0;
+        row.querySelector(".r").placeholder = s ? s.r : 0;
+      } else {
+        row.querySelector(".w").placeholder = "lb";
+        row.querySelector(".r").placeholder = "reps";
+      }
+    });
   });
   live();
 }
 function addSet(ex) {
   const tb = ex.querySelector(".sets"), row = tb.lastElementChild.cloneNode(true);
   row.querySelectorAll("input").forEach(i => { i.value = ""; i.setAttribute("autocomplete", "off"); });
+  row.querySelector(".w").placeholder = "lb";
+  row.querySelector(".r").placeholder = "reps";
   row.querySelector(".setn").textContent = "Set " + (tb.children.length + 1);
   tb.appendChild(row); wireMics(row);
 }

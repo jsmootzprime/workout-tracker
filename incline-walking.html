@@ -17,6 +17,7 @@
   .stat { background:#11141a; border:1px solid var(--line); border-radius:10px; padding:12px; }
   .stat b { display:block; font-size:22px; } .stat span { color:var(--muted); font-size:13px; }
   button, select, input { font:inherit; color:var(--text); background:#11141a; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  input::placeholder { color:var(--muted); opacity:1; }
   button { cursor:pointer; } button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
   button.ghost { background:transparent; } button.tiny { padding:4px 8px; font-size:13px; }
   .phase { border-top:1px solid var(--line); padding:12px 0; }
@@ -206,7 +207,9 @@ function prefill() {
     const p = last && last.phases[el.dataset.phase];
     el.querySelector(".last").textContent = p ? "Last time: " + fmtPhase(p) : (last ? "" : "No previous walk yet");
     el.querySelectorAll("input").forEach(i => i.value = "");
-    if (p) { el.querySelector(".t").placeholder = p.t; el.querySelector(".i").placeholder = p.i; el.querySelector(".s").placeholder = p.s; }
+    el.querySelector(".t").placeholder = p ? p.t : 0;
+    el.querySelector(".i").placeholder = p ? p.i : 0;
+    el.querySelector(".s").placeholder = p ? p.s : 0;
   });
   document.getElementById("vestWt").value = "";
   setVest("no");
