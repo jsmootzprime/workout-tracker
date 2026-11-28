@@ -17,6 +17,8 @@
   .stat { background:#11141a; border:1px solid var(--line); border-radius:10px; padding:12px; }
   .stat b { display:block; font-size:22px; } .stat span { color:var(--muted); font-size:13px; }
   button, select, input { font:inherit; color:var(--text); background:#11141a; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  input::placeholder { color:var(--muted); opacity:1; }
+  .clear-confirm { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   button { cursor:pointer; } button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
   button.ghost { background:transparent; } button.tiny { padding:4px 8px; font-size:13px; }
   input[type=number] { width:80px; }
@@ -61,6 +63,9 @@
   <div class="card">
     <div class="row"><label class="muted">Date <input type="date" id="dateIn"></label><span class="muted" id="nextHint"></span></div>
     <div class="tabs" style="margin-top:12px"><button type="button" data-tab="A">Workout A</button><button type="button" data-tab="B">Workout B</button></div>
+    <div class="row" style="margin-top:12px" id="clearSetsRow">
+      <button class="ghost" type="button" id="clearSetsBtn">Clear all sets</button>
+    </div>
   </div>
 
   <section class="card workout" id="wA" data-workout="A">
@@ -71,14 +76,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Squat set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Squat set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Squat set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Squat set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Squat set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Squat set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -87,14 +92,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bench Press set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bench Press set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -103,14 +108,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -119,14 +124,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Lat Pulldown set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Lat Pulldown set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -144,14 +149,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Squat set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Squat set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Squat set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Squat set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Squat set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Squat set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Squat set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Squat set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -160,14 +165,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Shoulder Press set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Shoulder Press set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -176,14 +181,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -192,14 +197,14 @@
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
         <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -227,6 +232,7 @@ function loadData() {
 }
 let sessions = loadData();
 const DEL_KEY = KEY + ".deleted";
+const DRAFT_KEY = KEY + ".draft";
 let deletedIds = (() => { try { return JSON.parse(localStorage.getItem(DEL_KEY) || "[]"); } catch (e) { return []; } })();
 const writeLocal = () => {
   try { localStorage.setItem(KEY, JSON.stringify(sessions)); localStorage.setItem(DEL_KEY, JSON.stringify(deletedIds)); storageOk = true; }
@@ -289,7 +295,7 @@ function prefill() {
 }
 function addSet(ex) {
   const tb = ex.querySelector(".sets"), row = tb.lastElementChild.cloneNode(true);
-  row.querySelectorAll("input").forEach(i => { i.value = ""; });
+  row.querySelectorAll("input").forEach(i => { i.value = ""; i.setAttribute("autocomplete", "off"); });
   row.querySelector(".setn").textContent = "Set " + (tb.children.length + 1);
   tb.appendChild(row); wireMics(row);
 }
@@ -328,6 +334,25 @@ function showTab(w) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === w));
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+function clearAllSetFields() {
+  document.querySelectorAll(".workout .set input").forEach(i => { i.value = ""; });
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  live();
+  document.querySelectorAll(".workout .msg").forEach(m => { m.textContent = ""; });
+}
+document.getElementById("clearSetsBtn").onclick = () => {
+  const row = document.getElementById("clearSetsRow"), btn = document.getElementById("clearSetsBtn");
+  if (row.querySelector(".clear-confirm")) return;
+  btn.hidden = true;
+  const box = document.createElement("span");
+  box.className = "clear-confirm";
+  box.innerHTML = `<span class="muted">Clear every set you're typing? History stays put.</span><button type="button" class="tiny danger yes">Clear</button><button type="button" class="tiny ghost no">Cancel</button>`;
+  row.appendChild(box);
+  box.querySelector(".no").onclick = () => { box.remove(); btn.hidden = false; };
+  box.querySelector(".yes").onclick = () => { box.remove(); btn.hidden = false; clearAllSetFields(); };
+};
+
 
 document.querySelectorAll(".save").forEach(btn => btn.onclick = () => {
   const sec = btn.closest(".workout"), msg = sec.querySelector(".msg");
