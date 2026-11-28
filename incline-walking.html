@@ -37,6 +37,10 @@
   .muted { color:var(--muted); font-size:13px; }
   .just-saved { outline:2px solid var(--accent); border-radius:10px; padding:10px; }
   .warn { color:var(--same); }
+  button.danger { background:var(--down); border-color:var(--down); color:#fff; }
+  .del-confirm { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .export-box { margin-top:10px; }
+  .export-box textarea { width:100%; min-height:140px; font:13px ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--text); background:#11141a; border:1px solid var(--line); border-radius:8px; padding:8px; }
   @media (max-width:420px) { .fields { grid-template-columns:1fr; } }
   .syncbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
   .syncbar .ok { color:var(--up); } .syncbar .warn { color:var(--same); }
@@ -107,6 +111,7 @@
       <button class="ghost tiny" id="exportBtn" type="button">Export data</button>
       <label class="muted">Import <input type="file" id="importIn" accept="application/json"></label>
     </div>
+    <div id="exportBox" class="export-box"></div>
   </div>
 </main>
 <script>
@@ -233,7 +238,21 @@ function renderHistory() {
       <button class="ghost tiny del" data-id="${w.id}" type="button">Delete</button></div>
       <ul>${PHASES.filter(([k]) => w.phases[k]).map(([k, n]) => `<li>${n}: ${fmtPhase(w.phases[k])}</li>`).join("")}</ul></div>`;
   }).join("");
-  el.querySelectorAll(".del").forEach(b => b.onclick = () => { if (!confirm("Delete this walk?")) return; deletedIds.push(String(b.dataset.id)); walks = walks.filter(w => String(w.id) !== b.dataset.id); save(); renderAll(); });
+  el.querySelectorAll(".del").forEach(b => b.onclick = () => {
+    const head = b.parentElement;
+    if (head.querySelector(".del-confirm")) return;
+    b.hidden = true;
+    const box = document.createElement("span");
+    box.className = "del-confirm";
+    box.innerHTML = `<span class="muted">Delete this walk?</span><button type="button" class="tiny danger yes">Delete</button><button type="button" class="tiny ghost no">Cancel</button>`;
+    head.appendChild(box);
+    box.querySelector(".no").onclick = () => { box.remove(); b.hidden = false; };
+    box.querySelector(".yes").onclick = () => {
+      deletedIds.push(String(b.dataset.id));
+      walks = walks.filter(x => String(x.id) !== b.dataset.id);
+      save(); renderAll();
+    };
+  });
 }
 const weekStart = d => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() - x.getDay()); return ymd(x); };
 function renderStats() {
@@ -248,11 +267,58 @@ function renderStats() {
     <div class="stat"><b>${thisWeek.filter(w => w.vest === "yes").length}</b><span>Vest walks this week</span></div>`;
 }
 function renderAll() { renderStats(); renderHistory(); prefill(); }
-document.getElementById("exportBtn").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(walks, null, 2)], {type:"application/json"}));
-  a.download = "incline-walks-" + today() + ".json"; a.click();
-};
+
+// iOS Safari (and Home Screen apps) ignore <a download> and often block confirm().
+function isIOSLike() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || window.navigator.standalone === true;
+}
+async function exportData(items, filename) {
+  const json = JSON.stringify(items, null, 2);
+  const box = document.getElementById("exportBox");
+  const showCopy = () => {
+    box.innerHTML = `<p class="muted">Copy this backup of ${filename} (or select all and share it):</p>
+      <textarea id="exportText" readonly></textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="tiny primary" id="copyExport">Copy</button>
+        <button type="button" class="tiny ghost" id="hideExport">Hide</button>
+        <span class="muted" id="copyMsg"></span>
+      </div>`;
+    const ta = box.querySelector("#exportText");
+    ta.value = json;
+    box.querySelector("#copyExport").onclick = async () => {
+      ta.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(json);
+        else document.execCommand("copy");
+        box.querySelector("#copyMsg").textContent = "Copied.";
+      } catch (e) { box.querySelector("#copyMsg").textContent = "Select the text and copy it."; }
+    };
+    box.querySelector("#hideExport").onclick = () => { box.innerHTML = ""; };
+  };
+  try {
+    if (navigator.share && typeof File !== "undefined") {
+      const file = new File([json], filename, { type: "application/json" });
+      const payload = { files: [file], title: filename };
+      if (!navigator.canShare || navigator.canShare(payload)) {
+        await navigator.share(payload);
+        return;
+      }
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  if (!isIOSLike()) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return;
+  }
+  showCopy();
+}
+document.getElementById("exportBtn").onclick = () => exportData(walks, "incline-walks-" + today() + ".json");
 document.getElementById("importIn").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => {
   // Import adds to what's already here (it never wipes sessions on other devices)
   let incoming; try { incoming = JSON.parse(t); } catch (err) { alert("That file isn't a valid export."); return; }
