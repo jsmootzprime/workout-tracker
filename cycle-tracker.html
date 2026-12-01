@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cycle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="data:,">
+<title>Cycle</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa3b2; --accent:#4f8cff; --up:#2ecc71; --same:#f1c40f; --down:#e74c3c;
+          --period:#e0527a; --fert:#2ec4b6; --hj:#f1c40f; --bj:#4f8cff; --fs:#b37bff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { margin:0 0 4px; font-size:26px; } h2 { font-size:18px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .stat { background:#11141a; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:19px; } .stat span { color:var(--muted); font-size:13px; }
+  button, select, input { font:inherit; font-size:16px; color:var(--text); background:#11141a; border:1px solid var(--line); border-radius:8px; padding:8px 10px; touch-action:manipulation; }
+  input::placeholder { color:var(--muted); opacity:1; }
+  input[type=date] { min-height:42px; }
+  button { cursor:pointer; } button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.ghost { background:transparent; } button.tiny { padding:4px 8px; font-size:14px; }
+  button.danger { background:var(--down); border-color:var(--down); color:#fff; }
+  button:disabled { opacity:.5; }
+  .muted { color:var(--muted); font-size:13px; }
+  input[type=file] { max-width:100%; font-size:14px; padding:6px; }
+  label.muted { max-width:100%; }
+  .warn { color:var(--same); } .ok { color:var(--up); }
+  .badge { font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; display:inline-block; }
+  .hist { border-top:1px solid var(--line); padding:10px 0; }
+  .hist-head { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; }
+  .hist-head .acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .hist .meta { color:var(--muted); font-size:14px; margin-top:4px; }
+  .del-confirm { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .export-box { margin-top:10px; }
+  .export-box textarea { width:100%; min-height:140px; font:13px ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--text); background:#11141a; border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .syncbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
+  .syncbar .ok { color:var(--up); } .syncbar .warn { color:var(--same); }
+  .syncbar button { padding:6px 10px; font-size:14px; }
+  /* summary */
+  .big { font-size:34px; font-weight:800; line-height:1.1; }
+  .pill { font-size:14px; font-weight:700; padding:4px 12px; border-radius:999px; display:inline-block; vertical-align:middle; }
+  .ph-men { background:rgba(224,82,122,.18); color:#ff7fa3; } .ph-fol { background:rgba(79,140,255,.18); color:#7fa9ff; }
+  .ph-ovu { background:rgba(46,196,182,.18); color:#4fe0d0; } .ph-lut { background:rgba(179,123,255,.18); color:#c9a2ff; }
+  .next { font-size:17px; margin:10px 0 14px; }
+  .note { border:1px dashed var(--line); border-radius:10px; padding:10px 12px; color:var(--muted); font-size:13px; line-height:1.45; margin-top:12px; }
+  .note b { color:var(--text); }
+  /* calendar */
+  .calnav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .calnav b { font-size:17px; flex:1; text-align:center; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal .dow { text-align:center; color:var(--muted); font-size:12px; padding:2px 0; }
+  .day { position:relative; height:48px; padding:3px 0 0; border-radius:10px; border:1px solid transparent; background:#11141a; color:var(--text); font-size:15px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
+  .day.empty { background:transparent; border:0; pointer-events:none; }
+  .day .dots { position:absolute; bottom:4px; left:0; right:0; display:flex; justify-content:center; gap:3px; }
+  .dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .dot.HJ { background:var(--hj); } .dot.BJ { background:var(--bj); } .dot.FS { background:var(--fs); }
+  .day.fert { background:rgba(46,196,182,.20); }
+  .day.pred { border:1.5px dashed var(--period); color:#ff9ab6; }
+  .day.logged { background:var(--period); color:#fff; font-weight:700; border-color:var(--period); }
+  .day.ov::after { content:""; position:absolute; top:2px; right:3px; width:6px; height:6px; border-radius:50%; border:2px solid var(--fert); }
+  .day.today { box-shadow:inset 0 0 0 2px #fff; }
+  .day.sel { outline:2px solid var(--accent); outline-offset:1px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:12px; color:var(--muted); align-items:center; }
+  .legend i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:5px; }
+  .legend .dot { margin-right:4px; vertical-align:0; }
+  .dayinfo { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; font-size:14px; }
+  .dayinfo b { font-size:16px; }
+  /* activity buttons */
+  .actbtns { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0 4px; }
+  .actbtns button { font-size:22px; font-weight:800; padding:16px 0; letter-spacing:1px; }
+  .actbtns button[data-t=HJ] { border-color:var(--hj); color:var(--hj); }
+  .actbtns button[data-t=BJ] { border-color:var(--bj); color:var(--bj); }
+  .actbtns button[data-t=FS] { border-color:var(--fs); color:var(--fs); }
+  .actbtns button:active { background:#222733; }
+  .b-HJ { background:rgba(241,196,15,.15); color:var(--hj); } .b-BJ { background:rgba(79,140,255,.15); color:var(--bj); } .b-FS { background:rgba(179,123,255,.15); color:var(--fs); }
+  table.counts { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+  table.counts th, table.counts td { text-align:center; padding:6px 4px; border-top:1px solid var(--line); }
+  table.counts th:first-child, table.counts td:first-child { text-align:left; color:var(--muted); }
+  table.counts thead th { border-top:0; color:var(--muted); font-weight:600; }
+  .editform { display:grid; gap:8px; margin-top:8px; }
+  .editform .row label { display:flex; flex-direction:column; gap:4px; color:var(--muted); font-size:13px; }
+  .field-note { flex:1; min-width:140px; }
+  /* lock screen */
+  #lock { position:fixed; inset:0; z-index:100; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
+  #lock h2 { margin:0 0 6px; font-size:20px; }
+  .pindots { display:flex; gap:14px; margin:18px 0 8px; height:16px; }
+  .pindots i { width:14px; height:14px; border-radius:50%; border:2px solid var(--muted); display:block; }
+  .pindots i.on { background:var(--text); border-color:var(--text); }
+  .padmsg { min-height:20px; color:var(--muted); font-size:14px; margin-bottom:10px; }
+  .padmsg.bad { color:var(--down); }
+  .pad { display:grid; grid-template-columns:repeat(3,76px); gap:14px; margin-top:6px; }
+  .pad button { width:76px; height:76px; border-radius:50%; font-size:28px; padding:0; background:#1b1f28; }
+  .pad button.fn { font-size:14px; background:transparent; border-color:transparent; color:var(--muted); }
+  .shake { animation:shake .35s; } @keyframes shake { 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+  #app.cover { visibility:hidden; }
+  @media (max-width:360px) { .pad { grid-template-columns:repeat(3,68px); } .pad button { width:68px; height:68px; } }
+</style>
+</head>
+<body>
+<div id="lock" hidden>
+  <h2 id="padTitle">Enter PIN</h2>
+  <div class="muted" id="padSub"></div>
+  <div class="pindots" id="padDots"><i></i><i></i><i></i><i></i></div>
+  <div class="padmsg" id="padMsg"></div>
+  <div class="pad" id="padKeys">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" class="fn" id="padCancel">Cancel</button><button type="button" data-k="0">0</button><button type="button" class="fn" data-k="back" aria-label="Delete">&#9003;</button>
+  </div>
+  <p class="muted" id="padForgot" style="margin-top:22px;max-width:300px"><a href="#" id="forgotLink" style="color:var(--muted)">Forgot PIN?</a></p>
+</div>
+
+<main id="app" hidden>
+  <h1>Cycle</h1>
+  <div class="syncbar" id="syncBar"><span id="syncStatus">Saving on this device only.</span><button type="button" id="syncBtn">Sign in with Google</button></div>
+
+  <div class="card" id="summary"></div>
+
+  <div class="card">
+    <h2>Period</h2>
+    <div class="row">
+      <button class="primary" id="startToday" type="button">Period started today</button>
+      <button id="endToday" type="button">Period ended today</button>
+    </div>
+    <div class="muted" id="perMsg" style="margin-top:8px"></div>
+    <div class="note" style="border-style:solid">
+      <b>Log or fix a past period</b>
+      <div class="row" style="margin-top:8px">
+        <label class="muted">Start <input type="date" id="pastStart"></label>
+        <label class="muted">End (optional) <input type="date" id="pastEnd"></label>
+        <button type="button" id="pastSave">Save period</button>
+      </div>
+      <div class="muted" id="pastMsg" style="margin-top:6px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Calendar</h2>
+    <div class="calnav">
+      <button type="button" class="ghost" id="calPrev" aria-label="Previous month">&lsaquo;</button>
+      <b id="calTitle"></b>
+      <button type="button" class="ghost tiny" id="calToday">Today</button>
+      <button type="button" class="ghost" id="calNext" aria-label="Next month">&rsaquo;</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i style="background:var(--period)"></i>Period</span>
+      <span><i style="border:1.5px dashed var(--period)"></i>Predicted</span>
+      <span><i style="background:rgba(46,196,182,.35)"></i>Fertile window</span>
+      <span><i style="border:2px solid var(--fert);border-radius:50%"></i>Est. ovulation</span>
+    </div>
+    <div class="legend" style="margin-top:6px">
+      <span><span class="dot HJ"></span>HJ</span><span><span class="dot BJ"></span>BJ</span><span><span class="dot FS"></span>FS</span>
+      <span>Tap a day to see it and to set the activity date.</span>
+    </div>
+    <div class="dayinfo" id="dayInfo"></div>
+  </div>
+
+  <div class="card">
+    <h2>Activity</h2>
+    <div class="row">
+      <label class="muted">Date <input type="date" id="actDate"></label>
+      <input type="text" id="actNote" class="field-note" maxlength="200" placeholder="Optional note" autocomplete="off">
+    </div>
+    <div class="actbtns">
+      <button type="button" data-t="HJ">HJ</button>
+      <button type="button" data-t="BJ">BJ</button>
+      <button type="button" data-t="FS">FS</button>
+    </div>
+    <div class="muted" id="actMsg" style="min-height:20px"></div>
+    <div id="counts"></div>
+  </div>
+
+  <div class="card">
+    <h2>Period history</h2>
+    <div id="periodHist"></div>
+  </div>
+
+  <div class="card">
+    <h2>Activity history</h2>
+    <div id="actHist"></div>
+  </div>
+
+  <div class="card">
+    <h2>Backup</h2>
+    <div class="row">
+      <button class="ghost tiny" id="exportBtn" type="button">Export data</button>
+      <label class="muted">Import <input type="file" id="importIn" accept="application/json"></label>
+    </div>
+    <div class="muted" id="ioMsg" style="margin-top:8px"></div>
+    <div class="muted" style="margin-top:6px">The export file contains private cycle data, so save it somewhere private. Import adds to what's already here and never wipes anything.</div>
+    <div id="exportBox" class="export-box"></div>
+  </div>
+
+  <div class="card" id="privacy"></div>
+</main>
+<script>
+const KEY = "cycleTracker.v1";
+const DEL_KEY = KEY + ".deleted";
+const PIN_KEY = KEY + ".pin";
+const TYPES = ["HJ", "BJ", "FS"];
+const DEFAULT_CYCLE = 28, DEFAULT_PERIOD = 5;
+let LOCK_AFTER_MS = 30000;
+let storageOk = true;
+const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { storageOk = false; return d; } };
+let items = readJSON(KEY, []); if (!Array.isArray(items)) items = [];
+let deletedIds = readJSON(DEL_KEY, []); if (!Array.isArray(deletedIds)) deletedIds = [];
+let pinCfg = readJSON(PIN_KEY, null);
+const writeLocal = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(DEL_KEY, JSON.stringify(deletedIds)); storageOk = true; }
+  catch (e) { storageOk = false; }
+};
+const save = () => { writeLocal(); if (window.cloudPush) window.cloudPush(); };
+
+// ---------- dates (all "YYYY-MM-DD" strings, day math in UTC so DST never shifts a day) ----------
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const dn = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const fromDn = n => { const d = new Date(n * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const addDays = (s, n) => fromDn(dn(s) + n);
+const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && fromDn(dn(s)) === s;
+const fmt = (s, o) => new Date(dn(s) * 864e5).toLocaleDateString("en-US", Object.assign({ timeZone: "UTC", month: "short", day: "numeric" }, o || {}));
+const fmtY = s => fmt(s, { year: "numeric" });
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const $ = id => document.getElementById(id);
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const isPeriod = i => i && i.kind === "period" && isDate(i.start) && (i.end == null || isDate(i.end));
+const isAct = i => i && i.kind === "act" && TYPES.includes(i.type) && isDate(i.date);
+const periods = () => items.filter(isPeriod).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+const acts = () => items.filter(isAct);
+
+// ---------- cycle math (from her own logged history) ----------
+function compute() {
+  const T = today();
+  const ps = periods().filter(p => p.start <= T);
+  const lens = [];
+  for (let i = 1; i < ps.length; i++) { const l = dn(ps[i].start) - dn(ps[i - 1].start); if (l >= 15 && l <= 60) lens.push(l); }
+  const recentC = lens.slice(-6);
+  const haveCycles = recentC.length >= 2;
+  const L = haveCycles ? Math.round(mean(recentC)) : DEFAULT_CYCLE;
+  const plens = ps.filter(p => p.end && p.end >= p.start).map(p => dn(p.end) - dn(p.start) + 1).filter(l => l >= 1 && l <= 14).slice(-6);
+  const P = plens.length ? Math.round(mean(plens)) : DEFAULT_PERIOD;
+  const out = { T, L, P, cyclesUsed: haveCycles ? recentC.length : 0, periodsUsed: plens.length, haveCycles,
+    cur: null, logged: new Set(), pred: new Set(), fert: new Set(), ov: new Set(), windows: [], allStarts: [], upcoming: null };
+  if (!ps.length) return out;
+  const addWindow = next => {
+    const ov = dn(next) - 14;
+    out.windows.push({ ov: fromDn(ov), from: fromDn(ov - 5), to: fromDn(ov + 1) });
+    for (let d = ov - 5; d <= ov + 1; d++) out.fert.add(fromDn(d));
+    out.ov.add(fromDn(ov));
+  };
+  ps.forEach((p, i) => {
+    const actual = i < ps.length - 1;
+    const next = actual ? ps[i + 1].start : addDays(p.start, L);
+    const clen = dn(next) - dn(p.start);
+    const endOk = p.end && p.end >= p.start ? p.end : null;
+    const lastLogged = endOk || fromDn(Math.min(dn(T), dn(p.start) + 9));
+    for (let d = dn(p.start); d <= dn(lastLogged); d++) out.logged.add(fromDn(d));
+    out.allStarts.push({ start: p.start, projected: false });
+    if (!actual || (clen >= 15 && clen <= 60)) addWindow(next);
+  });
+  const last = ps[ps.length - 1];
+  const cycleDay = dn(T) - dn(last.start) + 1;
+  const next = addDays(last.start, L);
+  const open = !last.end || last.end < last.start;
+  // an open period keeps predicting its remaining days
+  if (open) for (let d = dn(T) + 1; d <= dn(last.start) + P - 1; d++) out.pred.add(fromDn(d));
+  let s = next;
+  for (let k = 1; k <= 6; k++) {
+    out.allStarts.push({ start: s, projected: true });
+    for (let j = 0; j < P; j++) out.pred.add(addDays(s, j));
+    addWindow(addDays(s, L));
+    s = addDays(s, L);
+  }
+  const cw = out.windows.find(w => w.ov === fromDn(dn(next) - 14));
+  const menEnd = !open ? dn(last.end) - dn(last.start) + 1 : (cycleDay <= 10 ? cycleDay : P);
+  let phase;
+  if (cycleDay <= menEnd) phase = "Menstrual";
+  else if (T >= cw.from && T <= cw.to) phase = "Ovulatory";
+  else if (T < cw.from) phase = "Follicular";
+  else phase = "Luteal";
+  out.cur = { start: last.start, end: open ? null : last.end, open, cycleDay, next, daysUntil: dn(next) - dn(T), phase, ovToday: T === cw.ov, window: cw };
+  out.upcoming = out.windows.slice().sort((a, b) => a.from < b.from ? -1 : 1).find(w => w.to >= T) || null;
+  return out;
+}
+const PHASE_CLASS = { Menstrual: "ph-men", Follicular: "ph-fol", Ovulatory: "ph-ovu", Luteal: "ph-lut" };
+const PHASE_LABEL = { Menstrual: "Menstrual", Follicular: "Follicular", Ovulatory: "Ovulatory (fertile window)", Luteal: "Luteal" };
+let ST = compute();
+
+function cycleDayFor(date) {
+  let best = null;
+  for (const s of ST.allStarts) if (s.start <= date) best = s;
+  return best ? { day: dn(date) - dn(best.start) + 1, projected: best.projected } : null;
+}
+function countActs(from, to) {
+  const c = { HJ: 0, BJ: 0, FS: 0 };
+  acts().forEach(a => { if ((!from || a.date >= from) && (!to || a.date <= to)) c[a.type]++; });
+  return c;
+}
+
+// ---------- rendering ----------
+let locked = false;
+let editing = null;           // { kind: "period" | "act", id }
+let showAllActs = false;
+let selDate = today();
+let calMonth = (() => { const t = today(); return { y: +t.slice(0, 4), m: +t.slice(5, 7) - 1 }; })();
+
+function renderSummary() {
+  const el = $("summary"), c = ST.cur;
+  const disclaimer = `<div class="note"><b>Estimates only.</b> These predictions come from the dates logged here and are not reliable for birth control or medical advice.</div>`;
+  if (!c) {
+    el.innerHTML = `<div class="big">No cycle yet</div>
+      <div class="next muted" style="font-size:15px">Tap <b style="color:var(--text)">Period started today</b> on the first day of her current period, or add a past period below. Until two full cycles are logged, I assume a 28-day cycle and a 5-day period.</div>${disclaimer}`;
+    return;
+  }
+  let nextTxt;
+  if (c.daysUntil > 0) nextTxt = `Next period in <b>${plural(c.daysUntil, "day")}</b> &middot; ~${fmt(c.next, { weekday: "short" })}`;
+  else if (c.daysUntil === 0) nextTxt = `Next period is predicted to start <b>today</b>`;
+  else nextTxt = `Next period was predicted <b>${plural(-c.daysUntil, "day")} ago</b> (${fmt(c.next)}). Late, or not logged yet`;
+  const inProg = c.open && c.cycleDay <= 10 ? `<div class="muted" style="margin-bottom:6px">Period in progress (day ${c.cycleDay}). Tap Period ended today when it's over.</div>` : "";
+  const w = ST.upcoming;
+  const wTxt = w ? `${fmt(w.from)} to ${fmt(w.to)}` : "–";
+  const ovTxt = w ? fmt(w.ov) + (dn(w.ov) < dn(ST.T) ? " (passed)" : dn(w.ov) === dn(ST.T) ? " (today)" : "") : "–";
+  el.innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div class="big">Day ${c.cycleDay} of ~${ST.L}</div>
+      <span class="pill ${PHASE_CLASS[c.phase]}">${PHASE_LABEL[c.phase]}</span>
+    </div>
+    <div class="next">${nextTxt}</div>${inProg}
+    <div class="stats">
+      <div class="stat"><b>${ST.L} days</b><span>Avg cycle · ${ST.haveCycles ? "from " + plural(ST.cyclesUsed, "cycle") : "default, needs 2 full cycles"}</span></div>
+      <div class="stat"><b>${ST.P} days</b><span>Avg period · ${ST.periodsUsed ? "from " + plural(ST.periodsUsed, "period") : "default, log an end date"}</span></div>
+      <div class="stat"><b>${ovTxt}</b><span>Est. ovulation</span></div>
+      <div class="stat"><b>${wTxt}</b><span>Fertile window (est.)</span></div>
+    </div>${disclaimer}`;
+}
+
+function renderCalendar() {
+  const { y, m } = calMonth;
+  const first = new Date(Date.UTC(y, m, 1));
+  $("calTitle").textContent = first.toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const byDate = {};
+  acts().forEach(a => { (byDate[a.date] = byDate[a.date] || new Set()).add(a.type); });
+  let h = ["S", "M", "T", "W", "T", "F", "S"].map(x => `<div class="dow">${x}</div>`).join("");
+  for (let i = 0; i < first.getUTCDay(); i++) h += `<div class="day empty"></div>`;
+  for (let d = 1; d <= dim; d++) {
+    const s = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const cls = ["day"];
+    if (ST.logged.has(s)) cls.push("logged"); else if (ST.pred.has(s)) cls.push("pred");
+    if (ST.fert.has(s)) cls.push("fert");
+    if (ST.ov.has(s)) cls.push("ov");
+    if (s === ST.T) cls.push("today");
+    if (s === selDate) cls.push("sel");
+    const dots = byDate[s] ? TYPES.filter(t => byDate[s].has(t)).map(t => `<span class="dot ${t}"></span>`).join("") : "";
+    h += `<button type="button" class="${cls.join(" ")}" data-date="${s}" aria-label="${fmtY(s)}">${d}<span class="dots">${dots}</span></button>`;
+  }
+  $("cal").innerHTML = h;
+  $("cal").querySelectorAll("button.day").forEach(b => b.onclick = () => {
+    selDate = b.dataset.date; $("actDate").value = selDate; renderCalendar(); renderDayInfo();
+  });
+}
+function renderDayInfo() {
+  const s = selDate, tags = [];
+  const cd = cycleDayFor(s);
+  if (ST.logged.has(s)) tags.push("Period");
+  else if (ST.pred.has(s)) tags.push("Predicted period");
+  if (ST.ov.has(s)) tags.push("Est. ovulation day");
+  else if (ST.fert.has(s)) tags.push("Fertile window (est.)");
+  const todays = acts().filter(a => a.date === s);
+  $("dayInfo").innerHTML = `<b>${fmt(s, { weekday: "long", year: "numeric" })}</b>
+    <div class="muted" style="font-size:14px;margin-top:2px">${cd ? "Cycle day " + cd.day + (cd.projected ? " (predicted)" : "") : "Before the first logged period"}${tags.length ? " &middot; " + tags.join(" &middot; ") : ""}</div>
+    ${todays.length ? `<div style="margin-top:6px">${todays.map(a => `<span class="badge b-${a.type}">${a.type}</span>${a.note ? ` <span class="muted">${esc(a.note)}</span>` : ""}`).join(" &nbsp; ")}</div>` : ""}
+    <div class="muted" style="margin-top:6px">Activity date is set to this day.</div>`;
+}
+
+function renderCounts() {
+  const T = ST.T, c = ST.cur;
+  const monthFrom = T.slice(0, 8) + "01", monthTo = T.slice(0, 8) + "31";
+  const cyc = c ? countActs(c.start, T) : null, mon = countActs(monthFrom, monthTo), all = countActs();
+  const row = (label, v) => `<tr><td>${label}</td>${TYPES.map(t => `<td>${v ? v[t] : "–"}</td>`).join("")}</tr>`;
+  $("counts").innerHTML = `<table class="counts"><thead><tr><th></th>${TYPES.map(t => `<th><span class="badge b-${t}">${t}</span></th>`).join("")}</tr></thead>
+    <tbody>${row("This cycle", cyc)}${row("This month", mon)}${row("All time", all)}</tbody></table>`;
+}
+
+// inline second-tap delete (no confirm() popups: iPhone Safari can block them)
+function confirmDelete(btn, label, onYes) {
+  const head = btn.parentElement;
+  if (head.querySelector(".del-confirm")) return;
+  btn.hidden = true;
+  const box = document.createElement("span");
+  box.className = "del-confirm";
+  box.innerHTML = `<span class="muted">${label}</span><button type="button" class="tiny danger yes">Delete</button><button type="button" class="tiny ghost no">Cancel</button>`;
+  head.appendChild(box);
+  box.querySelector(".no").onclick = () => { box.remove(); btn.hidden = false; };
+  box.querySelector(".yes").onclick = onYes;
+}
+function removeItem(id) {
+  deletedIds.push(String(id));
+  items = items.filter(x => String(x.id) !== String(id));
+  if (editing && String(editing.id) === String(id)) editing = null;
+  save(); renderAll();
+}
+
+function renderPeriodHistory() {
+  const el = $("periodHist");
+  const all = periods().reverse();
+  if (!all.length) { el.innerHTML = `<p class="muted">Logged periods will show up here.</p>`; return; }
+  el.innerHTML = all.map((p, idx) => {
+    const older = all[idx + 1], newer = all[idx - 1];
+    const plen = p.end && p.end >= p.start ? dn(p.end) - dn(p.start) + 1 : null;
+    const clen = newer ? dn(newer.start) - dn(p.start) : null;
+    const from = p.start, to = newer ? addDays(newer.start, -1) : (p.start <= ST.T ? ST.T : p.start);
+    const c = countActs(from, to);
+    const cnt = TYPES.filter(t => c[t]).map(t => `${t} ${c[t]}`).join(" · ");
+    if (editing && editing.kind === "period" && String(editing.id) === String(p.id)) {
+      return `<div class="hist editing" data-id="${esc(p.id)}"><b>Edit period</b>
+        <div class="editform"><div class="row">
+          <label>Start <input type="date" class="eStart" value="${p.start}" max="${ST.T}"></label>
+          <label>End (blank = still going) <input type="date" class="eEnd" value="${p.end || ""}" max="${ST.T}"></label></div>
+          <div class="row"><button type="button" class="tiny primary eSave">Save</button><button type="button" class="tiny ghost eCancel">Cancel</button><span class="muted eMsg"></span></div></div></div>`;
+    }
+    return `<div class="hist" data-id="${esc(p.id)}"><div class="hist-head">
+      <b>${fmtY(p.start)} &rarr; ${p.end ? fmt(p.end) : "ongoing"}</b>
+      <span class="acts"><button class="ghost tiny edit" type="button">Edit</button><button class="ghost tiny del" type="button">Delete</button></span></div>
+      <div class="meta">${plen ? "Period " + plural(plen, "day") : "No end date yet"}${clen ? " · cycle " + plural(clen, "day") : " · current cycle"}${cnt ? " · " + cnt : ""}</div></div>`;
+  }).join("");
+  el.querySelectorAll(".hist").forEach(row => {
+    const id = row.dataset.id;
+    const ed = row.querySelector(".edit"); if (ed) ed.onclick = () => { editing = { kind: "period", id }; renderPeriodHistory(); renderActHistory(); };
+    const del = row.querySelector(".del"); if (del) del.onclick = () => confirmDelete(del, "Delete this period?", () => removeItem(id));
+    const cancel = row.querySelector(".eCancel"); if (cancel) cancel.onclick = () => { editing = null; renderPeriodHistory(); };
+    const sv = row.querySelector(".eSave"); if (sv) sv.onclick = () => {
+      const start = row.querySelector(".eStart").value, end = row.querySelector(".eEnd").value || null;
+      const err = validatePeriod(start, end, id);
+      if (err) { row.querySelector(".eMsg").textContent = err; return; }
+      const it = items.find(x => String(x.id) === String(id));
+      it.start = start; it.end = end; it.updatedAt = Date.now();
+      editing = null; save(); renderAll();
+    };
+  });
+}
+
+function renderActHistory() {
+  const el = $("actHist");
+  const all = acts().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : String(b.id).localeCompare(String(a.id)));
+  if (!all.length) { el.innerHTML = `<p class="muted">Logged activities will show up here.</p>`; return; }
+  const shown = showAllActs || (editing && editing.kind === "act") ? all : all.slice(0, 15);
+  el.innerHTML = shown.map(a => {
+    if (editing && editing.kind === "act" && String(editing.id) === String(a.id)) {
+      return `<div class="hist editing" data-id="${esc(a.id)}"><b>Edit activity</b>
+        <div class="editform"><div class="row">
+          <label>Type <select class="eType">${TYPES.map(t => `<option${t === a.type ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label>Date <input type="date" class="eDate" value="${a.date}" max="${ST.T}"></label></div>
+          <input type="text" class="eNote" maxlength="200" placeholder="Optional note" value="${esc(a.note || "")}">
+          <div class="row"><button type="button" class="tiny primary eSave">Save</button><button type="button" class="tiny ghost eCancel">Cancel</button><span class="muted eMsg"></span></div></div></div>`;
+    }
+    return `<div class="hist" data-id="${esc(a.id)}"><div class="hist-head">
+      <b><span class="badge b-${a.type}">${a.type}</span> ${fmtY(a.date)}</b>
+      <span class="acts"><button class="ghost tiny edit" type="button">Edit</button><button class="ghost tiny del" type="button">Delete</button></span></div>
+      ${a.note ? `<div class="meta">${esc(a.note)}</div>` : ""}</div>`;
+  }).join("") + (all.length > 15 && !(editing && editing.kind === "act") ? `<div style="margin-top:10px"><button type="button" class="ghost tiny" id="moreActs">${showAllActs ? "Show fewer" : "Show all " + all.length}</button></div>` : "");
+  const more = $("moreActs"); if (more) more.onclick = () => { showAllActs = !showAllActs; renderActHistory(); };
+  el.querySelectorAll(".hist").forEach(row => {
+    const id = row.dataset.id;
+    const ed = row.querySelector(".edit"); if (ed) ed.onclick = () => { editing = { kind: "act", id }; renderPeriodHistory(); renderActHistory(); };
+    const del = row.querySelector(".del"); if (del) del.onclick = () => confirmDelete(del, "Delete this entry?", () => removeItem(id));
+    const cancel = row.querySelector(".eCancel"); if (cancel) cancel.onclick = () => { editing = null; renderActHistory(); };
+    const sv = row.querySelector(".eSave"); if (sv) sv.onclick = () => {
+      const date = row.querySelector(".eDate").value;
+      if (!isDate(date)) { row.querySelector(".eMsg").textContent = "Pick a date."; return; }
+      if (date > today()) { row.querySelector(".eMsg").textContent = "That date is in the future."; return; }
+      const it = items.find(x => String(x.id) === String(id));
+      it.type = row.querySelector(".eType").value; it.date = date; it.note = row.querySelector(".eNote").value.trim().slice(0, 200); it.updatedAt = Date.now();
+      editing = null; save(); renderAll();
+    };
+  });
+}
+
+function renderPrivacy() {
+  const el = $("privacy");
+  if (!pinCfg) {
+    el.innerHTML = `<h2>Privacy lock</h2><p class="muted" style="margin-top:0">Add a 4-digit PIN so the page stays hidden until it's entered. It also locks itself after the page has been in the background for 30 seconds.</p>
+      <button type="button" id="pinSet" class="primary">Set a PIN</button>
+      <div class="note"><b>Good to know:</b> the PIN keeps casual eyes out. It isn't encryption, and it's stored only on this device. If it's forgotten, clearing this site's data in iPhone Settings &rarr; Safari &rarr; Advanced &rarr; Website Data removes it, along with every tracker's unsynced logs on that device.</div>`;
+    $("pinSet").onclick = setPinFlow;
+  } else {
+    el.innerHTML = `<h2>Privacy lock</h2><p class="muted" style="margin-top:0">PIN lock is <b style="color:var(--up)">on</b> for this device.</p>
+      <div class="hist-head"><span class="acts"><button type="button" id="pinLock" class="primary">Lock now</button><button type="button" id="pinChange">Change PIN</button><button type="button" id="pinRemove" class="ghost">Remove PIN</button></span></div>
+      <div class="muted" id="pinMsg" style="margin-top:8px"></div>`;
+    $("pinLock").onclick = lockNow;
+    $("pinChange").onclick = setPinFlow;
+    $("pinRemove").onclick = () => confirmDelete($("pinRemove"), "Remove the PIN?", () => { pinCfg = null; try { localStorage.removeItem(PIN_KEY); } catch (e) {} renderPrivacy(); });
+  }
+}
+
+function renderAll() {
+  if (locked) return;
+  ST = compute();
+  renderSummary(); renderCalendar(); renderDayInfo(); renderCounts(); renderPeriodHistory(); renderActHistory(); renderPrivacy();
+}
+function clearDom() {
+  ["summary", "cal", "dayInfo", "counts", "periodHist", "actHist", "privacy", "exportBox", "perMsg", "pastMsg", "actMsg", "ioMsg"].forEach(id => { $(id).innerHTML = ""; });
+  ["actNote", "pastStart", "pastEnd"].forEach(id => { $(id).value = ""; });
+  $("importIn").value = "";
+}
+
+// ---------- period actions ----------
+function overlaps(start, end, ignoreId) {
+  const a = dn(start), b = dn(end || start);
+  return periods().some(p => String(p.id) !== String(ignoreId) && a <= dn(p.end && p.end >= p.start ? p.end : p.start) && b >= dn(p.start));
+}
+function validatePeriod(start, end, ignoreId) {
+  if (!isDate(start)) return "Pick a start date.";
+  if (start > today()) return "The start date can't be in the future.";
+  if (end) {
+    if (!isDate(end)) return "That end date isn't valid.";
+    if (end < start) return "The end date is before the start date.";
+    if (end > today()) return "The end date can't be in the future.";
+    if (dn(end) - dn(start) > 20) return "That's more than 21 days. Check the dates.";
+  }
+  if (periods().some(p => String(p.id) !== String(ignoreId) && p.start === start)) return "A period starting that day is already logged.";
+  if (overlaps(start, end, ignoreId)) return "Those dates overlap a period that's already logged.";
+  return null;
+}
+function addPeriod(start, end) {
+  const it = { id: uid(), updatedAt: Date.now(), kind: "period", start, end: end || null };
+  items.push(it); save(); renderAll();
+  return it;
+}
+function startPeriod(date) {
+  const open = periods().filter(p => !p.end && p.start < date && dn(date) - dn(p.start) < 10).pop();
+  if (open) return `The period that started ${fmt(open.start)} has no end date yet. Tap “Period ended today” first, or edit it in Period history.`;
+  const err = validatePeriod(date, null);
+  if (err) return err;
+  addPeriod(date, null);
+  return `Logged: period started ${fmtY(date)}.`;
+}
+function endPeriod(date) {
+  const cand = periods().filter(p => p.start <= date).pop();
+  if (!cand) return "No period to end yet. Log a start first.";
+  if (cand.end) return `That period already ended ${fmt(cand.end)}. Edit it in Period history to change it.`;
+  if (dn(date) - dn(cand.start) > 20) return "The last period started more than 21 days ago. Edit it in Period history.";
+  cand.end = date; cand.updatedAt = Date.now(); save(); renderAll();
+  return `Logged: period ended ${fmtY(date)} (${plural(dn(date) - dn(cand.start) + 1, "day")}).`;
+}
+$("startToday").onclick = () => { $("perMsg").textContent = startPeriod(today()); };
+$("endToday").onclick = () => { $("perMsg").textContent = endPeriod(today()); };
+$("pastSave").onclick = () => {
+  const s = $("pastStart").value, e = $("pastEnd").value || null, msg = $("pastMsg");
+  const err = validatePeriod(s, e, null);
+  if (err) { msg.textContent = err; return; }
+  addPeriod(s, e);
+  $("pastStart").value = ""; $("pastEnd").value = "";
+  msg.textContent = `Saved: ${fmtY(s)} → ${e ? fmt(e) : "ongoing"}.`;
+};
+
+// ---------- activity actions ----------
+let lastLoggedId = null;
+document.querySelectorAll(".actbtns button").forEach(b => b.onclick = () => {
+  const msg = $("actMsg"), date = $("actDate").value || today();
+  if (!isDate(date)) { msg.textContent = "Pick a date."; return; }
+  if (date > today()) { msg.textContent = "That date is in the future."; return; }
+  const it = { id: uid(), updatedAt: Date.now(), kind: "act", type: b.dataset.t, date, note: $("actNote").value.trim().slice(0, 200) };
+  items.push(it); lastLoggedId = it.id; $("actNote").value = "";
+  save(); renderAll();
+  msg.innerHTML = `Logged ${it.type} · ${esc(fmt(date))}. <button type="button" class="tiny ghost" id="undoAct">Undo</button>`;
+  $("undoAct").onclick = () => { removeItem(lastLoggedId); $("actMsg").textContent = "Removed."; };
+});
+$("calPrev").onclick = () => { calMonth = calMonth.m === 0 ? { y: calMonth.y - 1, m: 11 } : { y: calMonth.y, m: calMonth.m - 1 }; renderCalendar(); };
+$("calNext").onclick = () => { calMonth = calMonth.m === 11 ? { y: calMonth.y + 1, m: 0 } : { y: calMonth.y, m: calMonth.m + 1 }; renderCalendar(); };
+$("calToday").onclick = () => { const t = today(); calMonth = { y: +t.slice(0, 4), m: +t.slice(5, 7) - 1 }; selDate = t; $("actDate").value = t; renderCalendar(); renderDayInfo(); };
+
+// ---------- export / import ----------
+// iOS Safari (and Home Screen apps) ignore <a download> and often block confirm().
+function isIOSLike() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || window.navigator.standalone === true;
+}
+async function exportData(data, filename) {
+  const json = JSON.stringify(data, null, 2);
+  const box = $("exportBox");
+  const showCopy = () => {
+    box.innerHTML = `<p class="muted">Copy this backup of ${esc(filename)} (or select all and share it):</p>
+      <textarea id="exportText" readonly></textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="tiny primary" id="copyExport">Copy</button>
+        <button type="button" class="tiny ghost" id="hideExport">Hide</button>
+        <span class="muted" id="copyMsg"></span>
+      </div>`;
+    const ta = box.querySelector("#exportText");
+    ta.value = json;
+    box.querySelector("#copyExport").onclick = async () => {
+      ta.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(json);
+        else document.execCommand("copy");
+        box.querySelector("#copyMsg").textContent = "Copied.";
+      } catch (e) { box.querySelector("#copyMsg").textContent = "Select the text and copy it."; }
+    };
+    box.querySelector("#hideExport").onclick = () => { box.innerHTML = ""; };
+  };
+  try {
+    if (navigator.share && typeof File !== "undefined") {
+      const file = new File([json], filename, { type: "application/json" });
+      const payload = { files: [file], title: filename };
+      if (!navigator.canShare || navigator.canShare(payload)) {
+        await navigator.share(payload);
+        return;
+      }
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  if (!isIOSLike()) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return;
+  }
+  showCopy();
+}
+$("exportBtn").onclick = () => exportData(items.filter(i => isPeriod(i) || isAct(i)), "cycle-log-" + today() + ".json");
+function importItems(incoming) {
+  let added = 0, updated = 0, skipped = 0;
+  const byId = new Map(items.map(x => [String(x.id), x]));
+  const delSet = new Set(deletedIds.map(String));
+  incoming.forEach(raw => {
+    let it = null;
+    if (isPeriod(raw)) it = { kind: "period", start: raw.start, end: raw.end && raw.end >= raw.start ? raw.end : null };
+    else if (isAct(raw)) it = { kind: "act", type: raw.type, date: raw.date, note: String(raw.note || "").slice(0, 200) };
+    if (!it || (it.kind === "period" ? it.start : it.date) > today()) { skipped++; return; }
+    it.id = raw.id != null ? String(raw.id) : uid();
+    it.updatedAt = Number(raw.updatedAt) || Date.now();
+    const cur = byId.get(it.id);
+    if (cur) {
+      if (it.updatedAt > (cur.updatedAt || 0)) { byId.set(it.id, it); updated++; } else skipped++;
+      return;
+    }
+    // same entry already here under another id (e.g. re-importing your own backup)? skip it
+    const dup = [...byId.values()].some(x => it.kind === "period" ? (isPeriod(x) && x.start === it.start) : (isAct(x) && x.type === it.type && x.date === it.date && (x.note || "") === it.note));
+    if (dup) { skipped++; return; }
+    if (delSet.has(it.id)) it.id = uid();   // deleted ids stay deleted on every device, so this comes back as a new entry
+    byId.set(it.id, it); added++;
+  });
+  items = [...byId.values()];
+  save(); renderAll();
+  return { added, updated, skipped };
+}
+$("importIn").onchange = e => {
+  const f = e.target.files[0], msg = $("ioMsg");
+  if (!f) return;
+  f.text().then(t => {
+    let incoming; try { incoming = JSON.parse(t); } catch (err) { msg.textContent = "That file isn't a valid export."; return; }
+    if (!Array.isArray(incoming)) { msg.textContent = "That file isn't a valid export."; return; }
+    const r = importItems(incoming);
+    msg.textContent = `Imported ${r.added} new, ${r.updated} updated, ${r.skipped} skipped.`;
+    e.target.value = "";
+  });
+};
+
+// ---------- PIN lock ----------
+const enc = s => new TextEncoder().encode(s);
+const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const hasSubtle = () => !!(window.crypto && crypto.subtle && window.TextEncoder);
+async function hashPin(pin, salt, mode) {
+  if (mode === "pbkdf2" && hasSubtle()) {
+    const k = await crypto.subtle.importKey("raw", enc(pin), "PBKDF2", false, ["deriveBits"]);
+    return toHex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc(salt), iterations: 100000, hash: "SHA-256" }, k, 256));
+  }
+  if (mode === "fb") {   // only used if the browser has no WebCrypto
+    let h = 0x811c9dc5; const s = salt + ":" + pin;
+    for (let r = 0; r < 2000; r++) for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    return h.toString(16);
+  }
+  return null;
+}
+const newSalt = () => { const a = new Uint8Array(16); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256); return toHex(a); };
+async function savePin(pin) {
+  const m = hasSubtle() ? "pbkdf2" : "fb", s = newSalt();
+  pinCfg = { m, s, h: await hashPin(pin, s, m) };
+  try { localStorage.setItem(PIN_KEY, JSON.stringify(pinCfg)); } catch (e) {}
+}
+const pad_ = { entered: "", handler: null, busy: false };
+function drawPad() { [...$("padDots").children].forEach((d, i) => d.classList.toggle("on", i < pad_.entered.length)); }
+function showPad(title, sub, handler, cancelable, forgot) {
+  pad_.handler = handler; pad_.entered = ""; pad_.busy = false;
+  $("padTitle").textContent = title; $("padSub").textContent = sub || ""; $("padMsg").textContent = ""; $("padMsg").className = "padmsg";
+  $("padCancel").style.visibility = cancelable ? "visible" : "hidden";
+  $("padForgot").hidden = !forgot;
+  $("padForgot").innerHTML = `<a href="#" id="forgotLink" style="color:var(--muted)">Forgot PIN?</a>`;
+  $("lock").hidden = false; drawPad();
+}
+function hidePad() { $("lock").hidden = true; pad_.entered = ""; drawPad(); }
+function padMsg(text, bad) { const m = $("padMsg"); m.textContent = text || ""; m.className = "padmsg" + (bad ? " bad" : ""); if (bad) { const d = $("padDots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); } }
+function padPress(k) {
+  if (pad_.busy) return;
+  if (k === "back") { pad_.entered = pad_.entered.slice(0, -1); drawPad(); return; }
+  if (pad_.entered.length >= 4) return;
+  pad_.entered += k; drawPad(); $("padMsg").textContent = "";
+  if (pad_.entered.length === 4) {
+    pad_.busy = true;
+    const pin = pad_.entered, h = pad_.handler;
+    Promise.resolve(h(pin)).then(r => { if (pad_.handler === h) { pad_.busy = false; pad_.entered = ""; drawPad(); } if (r && r.msg) padMsg(r.msg, r.bad); });
+  }
+}
+document.querySelectorAll("#padKeys [data-k]").forEach(b => b.onclick = () => padPress(b.dataset.k));
+$("padCancel").onclick = hidePad;
+document.addEventListener("click", e => {
+  if (e.target && e.target.id === "forgotLink") {
+    e.preventDefault();
+    $("padForgot").innerHTML = "Forgot it? Clear this site's data in iPhone Settings → Safari → Advanced → Website Data. That removes the PIN and any logs saved only on this phone (synced logs return after you sign in).";
+  }
+});
+let fails = 0, lockUntil = 0;
+async function tryUnlock(pin) {
+  const now = Date.now();
+  if (now < lockUntil) return { msg: `Too many tries. Wait ${Math.ceil((lockUntil - now) / 1000)}s.`, bad: true };
+  const h = await hashPin(pin, pinCfg.s, pinCfg.m);
+  if (h && h === pinCfg.h) { fails = 0; unlock(); return {}; }
+  if (++fails >= 5) { fails = 0; lockUntil = Date.now() + 30000; return { msg: "Too many tries. Wait 30s.", bad: true }; }
+  return { msg: "Wrong PIN", bad: true };
+}
+function unlock() { locked = false; hidePad(); $("app").hidden = false; $("app").classList.remove("cover"); renderAll(); }
+function lockNow() {
+  if (!pinCfg) return;
+  locked = true; editing = null; clearDom(); $("app").hidden = true;
+  showPad("Enter PIN", "", tryUnlock, false, true);
+}
+function setPinFlow() {
+  const first = () => showPad("Choose a 4-digit PIN", "", pin1 => { second(pin1); return {}; }, true, false);
+  const second = pin1 => showPad("Enter it again", "to confirm", async pin2 => {
+    if (pin1 !== pin2) { first(); padMsg("Those didn't match. Try again.", true); return {}; }
+    await savePin(pin1); hidePad(); renderPrivacy();
+    const m = $("pinMsg"); if (m) m.textContent = "PIN saved.";
+    return {};
+  }, true, false);
+  first();
+}
+
+// Lock again after the page has been in the background a while, and hide it from the app switcher preview.
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (!pinCfg || locked) return;
+  if (document.visibilityState === "hidden") { hiddenAt = Date.now(); $("app").classList.add("cover"); }
+  else {
+    $("app").classList.remove("cover");
+    if (hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS) lockNow();
+    hiddenAt = 0;
+  }
+});
+
+// ---------- start ----------
+$("actDate").value = today();
+$("actDate").max = today(); $("pastStart").max = today(); $("pastEnd").max = today();
+if (pinCfg && pinCfg.h) lockNow(); else { pinCfg = null; locked = false; $("app").hidden = false; renderAll(); }
+if (!storageOk) {
+  const n = document.createElement("p");
+  n.className = "warn";
+  n.textContent = "This browser isn’t saving your log between visits. Open this page in Safari and add it to your Home Screen so it stays put.";
+  $("summary").parentElement.insertBefore(n, $("summary"));
+}
+// Hooks for firebase-sync.js (cross-device sync). Without it, everything stays local.
+// Entries are { id, updatedAt, ... } with a deleted-ids list, the same merge model as the other trackers.
+window.trackerStore = {
+  docName: "cycle",
+  get: () => ({ items, deleted: deletedIds }),
+  set: state => {
+    items = state.items; deletedIds = state.deleted; writeLocal();
+    if (locked) return;
+    if (document.querySelector(".editing")) { ST = compute(); renderSummary(); renderCalendar(); renderDayInfo(); renderCounts(); return; }
+    renderAll();
+  }
+};
+</script>
+<script type="module" src="firebase-sync.js?v=1"></script>
+</body>
+</html>
