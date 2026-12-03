@@ -52,6 +52,11 @@
   .syncbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
   .syncbar .ok { color:var(--up); } .syncbar .warn { color:var(--same); }
   .syncbar button { padding:6px 10px; font-size:14px; }
+
+  .date-row { align-items:center; }
+  .date-row .date-label { display:flex; align-items:center; gap:8px; flex:1 1 180px; min-width:0; }
+  .date-row input[type=date] { min-height:44px; min-width:0; flex:1 1 auto; font-size:16px; }
+  .date-row #todayBtn { min-height:44px; padding:8px 14px; white-space:nowrap; flex:0 0 auto; }
 </style>
 </head>
 <body>
@@ -61,7 +66,7 @@
   <p class="sub">At least three days per Sunday-to-Saturday week, alternating A and B. Type or speak your weight and reps for each set (type = to copy the set above); every lift is compared to the last time you did it.</p>
   <div class="card"><div class="stats" id="stats"></div></div>
   <div class="card">
-    <div class="row"><label class="muted">Date <input type="date" id="dateIn"></label><span class="muted" id="nextHint"></span></div>
+    <div class="row date-row"><label class="muted date-label">Date <input type="date" id="dateIn"></label><button type="button" id="todayBtn">Today</button><span class="muted" id="nextHint"></span></div>
     <div class="tabs" style="margin-top:12px"><button type="button" data-tab="A">Workout A</button><button type="button" data-tab="B">Workout B</button></div>
     <div class="row" style="margin-top:12px" id="clearSetsRow">
       <button class="ghost" type="button" id="clearSetsBtn">Clear all sets</button>
@@ -484,6 +489,13 @@ document.getElementById("importIn").onchange = e => { const f = e.target.files[0
   incoming.forEach((x, i) => { if (!x || !x.date) return; if (x.id == null) x.id = Date.now() + i; byId.set(String(x.id), x); deletedIds = deletedIds.filter(d => String(d) !== String(x.id)); });
   sessions = [...byId.values()]; save(); renderAll();
 }); };
+function setDateToToday() {
+  const el = document.getElementById("dateIn");
+  el.value = today();
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+}
+document.getElementById("todayBtn").onclick = setDateToToday;
 document.getElementById("dateIn").value = today();
 renderAll();
 if (!storageOk) {
