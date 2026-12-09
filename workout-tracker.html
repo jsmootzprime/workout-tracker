@@ -35,6 +35,10 @@
   .hist ul { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
   .hist li span.badge { margin-left:6px; }
   .muted { color:var(--muted); font-size:13px; }
+  .pct { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pct.neutral { background:rgba(154,163,178,.15); color:var(--muted); }
+  .badges { display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:flex-end; }
+  .hist li span.badge.pct { margin-left:4px; }
 
   tr.set { display:table-row; }
   table { width:100%; border-collapse:collapse; margin-bottom:6px; }
@@ -75,9 +79,9 @@
 
   <section class="card workout" id="wA" data-workout="A">
     <h2>Workout A</h2>
-    <p class="muted">Squat, Bench Press, Deadlift, Lat Pulldown</p>
+    <p class="muted">Squat, Bench Press, Lat Pulldown, Single Arm Cable Curl, Single Arm Cable Tricep Extension, Deadlift</p>
     <div class="ex" data-name="Squat">
-      <h3>1. Squat <span class="badge"></span></h3>
+      <h3>1. Squat <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
@@ -93,7 +97,7 @@
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
     <div class="ex" data-name="Bench Press">
-      <h3>2. Bench Press <span class="badge"></span></h3>
+      <h3>2. Bench Press <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
@@ -108,24 +112,8 @@
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
-    <div class="ex" data-name="Deadlift">
-      <h3>3. Deadlift <span class="badge"></span></h3>
-      <div class="last">No previous log yet</div>
-      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
-        <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
-        <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
-        <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
-      </tbody></table>
-      <button class="ghost tiny add" type="button">+ Add set</button>
-    </div>
     <div class="ex" data-name="Lat Pulldown">
-      <h3>4. Lat Pulldown <span class="badge"></span></h3>
+      <h3>3. Lat Pulldown <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
@@ -140,6 +128,54 @@
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
+    <div class="ex" data-name="Single Arm Cable Curl">
+      <h3>4. Single Arm Cable Curl <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Curl set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Curl set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Curl set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Curl set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Curl set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Curl set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Single Arm Cable Tricep Extension">
+      <h3>5. Single Arm Cable Tricep Extension <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Tricep Extension set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Tricep Extension set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Tricep Extension set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Tricep Extension set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Tricep Extension set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Tricep Extension set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Deadlift">
+      <h3>6. Deadlift <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
     <div class="row" style="margin-top:12px">
       <button class="primary save" type="button">Save Workout A</button>
       <span class="muted msg"></span>
@@ -148,9 +184,9 @@
 
   <section class="card workout" id="wB" data-workout="B">
     <h2>Workout B</h2>
-    <p class="muted">Squat, Shoulder Press, Deadlift, Bent-Over Row</p>
+    <p class="muted">Squat, Shoulder Press, Bent-Over Row, Single Arm Cable Curl, Single Arm Cable Tricep Extension, Deadlift</p>
     <div class="ex" data-name="Squat">
-      <h3>1. Squat <span class="badge"></span></h3>
+      <h3>1. Squat <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
@@ -166,7 +202,7 @@
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
     <div class="ex" data-name="Shoulder Press">
-      <h3>2. Shoulder Press <span class="badge"></span></h3>
+      <h3>2. Shoulder Press <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
@@ -181,24 +217,8 @@
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
-    <div class="ex" data-name="Deadlift">
-      <h3>3. Deadlift <span class="badge"></span></h3>
-      <div class="last">No previous log yet</div>
-      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
-        <tr class="set"><td class="setn">Set 1</td>
-          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
-        <tr class="set"><td class="setn">Set 2</td>
-          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
-        <tr class="set"><td class="setn">Set 3</td>
-          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
-          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
-      </tbody></table>
-      <button class="ghost tiny add" type="button">+ Add set</button>
-    </div>
     <div class="ex" data-name="Bent-Over Row">
-      <h3>4. Bent-Over Row <span class="badge"></span></h3>
+      <h3>3. Bent-Over Row <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
       <div class="last">No previous log yet</div>
       <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
         <tr class="set"><td class="setn">Set 1</td>
@@ -210,6 +230,54 @@
         <tr class="set"><td class="setn">Set 3</td>
           <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Bent-Over Row set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
           <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Bent-Over Row set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Single Arm Cable Curl">
+      <h3>4. Single Arm Cable Curl <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Curl set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Curl set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Curl set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Curl set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Curl set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Curl set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Single Arm Cable Tricep Extension">
+      <h3>5. Single Arm Cable Tricep Extension <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Tricep Extension set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Tricep Extension set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Tricep Extension set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Tricep Extension set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Single Arm Cable Tricep Extension set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Single Arm Cable Tricep Extension set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+      </tbody></table>
+      <button class="ghost tiny add" type="button">+ Add set</button>
+    </div>
+    <div class="ex" data-name="Deadlift">
+      <h3>6. Deadlift <span class="badges"><span class="badge"></span><span class="badge pct"></span></span></h3>
+      <div class="last">No previous log yet</div>
+      <table><thead><tr><th></th><th>Weight (lb)</th><th>Reps</th></tr></thead><tbody class="sets">
+        <tr class="set"><td class="setn">Set 1</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 1 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 1 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 2</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 2 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 2 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
+        <tr class="set"><td class="setn">Set 3</td>
+          <td><div class="fld"><input class="w" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="decimal" placeholder="lb" aria-label="Deadlift set 3 weight"><button class="mic" type="button" title="Speak">🎤</button></div></td>
+          <td><div class="fld"><input class="r" type="text" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="numeric" placeholder="reps" aria-label="Deadlift set 3 reps"><button class="mic" type="button" title="Speak">🎤</button></div></td></tr>
       </tbody></table>
       <button class="ghost tiny add" type="button">+ Add set</button>
     </div>
@@ -246,7 +314,7 @@ const writeLocal = () => {
 const save = () => { writeLocal(); if (window.cloudPush) window.cloudPush(); };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = () => ymd(new Date());
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&","<":"<",">":">",'"':"""}[c]));
 const sortedDesc = () => [...sessions].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
 const nextWorkout = () => { const s = sortedDesc()[0]; return s ? (s.workout === "A" ? "B" : "A") : "A"; };
 const fmtSets = sets => sets.map(s => `${s.w}×${s.r}`).join(", ");
@@ -270,6 +338,30 @@ function compare(cur, prev) {
   return { k:"same", label:"Same as last time" };
 }
 
+// Progress percentage for one exercise vs. the most recent earlier session that has it.
+// Metric = total volume (sum of weight × reps over all sets). If either session has no
+// weight at all (0 or blank, e.g. bodyweight), both sides use total reps instead.
+const totalReps = sets => sets.reduce((t, s) => t + (Number(s.r) || 0), 0);
+const totalVolume = sets => sets.reduce((t, s) => t + (Number(s.w) || 0) * (Number(s.r) || 0), 0);
+function progressPct(cur, prev) {
+  if (!prev || !prev.sets || !prev.sets.length) return { k:"new", label:"First session" };
+  const byReps = !(totalVolume(cur) > 0) || !(totalVolume(prev.sets) > 0);
+  const c = byReps ? totalReps(cur) : totalVolume(cur);
+  const p = byReps ? totalReps(prev.sets) : totalVolume(prev.sets);
+  if (!(p > 0)) return { k:"new", label:"First session" };
+  const raw = ((c - p) / p) * 100;
+  const pct = (Math.sign(raw) * Math.round(Math.abs(raw) * 10 + 1e-9)) / 10; // half rounds away from zero
+  const basis = byReps ? "total reps" : "total volume";
+  if (pct > 0) return { k:"up", label:`+${pct.toFixed(1)}%`, pct, basis };
+  if (pct < 0) return { k:"down", label:`\u2212${Math.abs(pct).toFixed(1)}%`, pct, basis };
+  return { k:"neutral", label:"0%", pct: 0, basis };
+}
+function pctBadge(cur, prev) {
+  const q = progressPct(cur, prev);
+  const title = q.basis ? `Change in ${q.basis} vs. the last time you did this exercise` : "No earlier session with this exercise";
+  return `<span class="badge pct ${q.k}" title="${title}">${q.label}</span>`;
+}
+
 const num = v => parseFloat(String(v).replace(/[^0-9.]/g, ""));
 function readEx(ex) {
   return [...ex.querySelectorAll(".set")].map(r => ({ w: num(r.querySelector(".w").value), r: Math.round(num(r.querySelector(".r").value)) }))
@@ -279,9 +371,12 @@ function live() {
   const before = sortedDesc();
   document.querySelectorAll(".ex").forEach(ex => {
     const b = ex.querySelector(".badge"), sets = readEx(ex);
-    if (!sets.length) { b.className = "badge"; b.textContent = ""; return; }
-    const c = compare(sets, priorExercise(ex.dataset.name, before));
+    const pb = ex.querySelector(".badge.pct");
+    if (!sets.length) { b.className = "badge"; b.textContent = ""; if (pb) { pb.className = "badge pct"; pb.textContent = ""; } return; }
+    const prev = priorExercise(ex.dataset.name, before);
+    const c = compare(sets, prev);
     b.className = "badge " + c.k; b.textContent = c.label;
+    if (pb) { const q = progressPct(sets, prev); pb.className = "badge pct " + q.k; pb.textContent = q.label; }
   });
 }
 function prefill() {
@@ -394,7 +489,7 @@ function renderHistory() {
   el.innerHTML = list.map((s, idx) => `<div class="hist"><div class="hist-head"><b>${s.date} · Workout ${s.workout}</b>
     <button class="ghost tiny del" data-id="${s.id}" type="button">Delete</button></div>
     <ul>${s.exercises.filter(e => e.sets.length).map(e => { const c = compare(e.sets, priorExercise(e.name, list.slice(idx + 1)));
-      return `<li>${esc(e.name)}: ${fmtSets(e.sets)} lb <span class="badge ${c.k}">${c.label}</span></li>`; }).join("")}</ul></div>`).join("");
+      return `<li>${esc(e.name)}: ${fmtSets(e.sets)} lb <span class="badge ${c.k}">${c.label}</span> ${pctBadge(e.sets, priorExercise(e.name, list.slice(idx + 1)))}</li>`; }).join("")}</ul></div>`).join("");
   el.querySelectorAll(".del").forEach(b => b.onclick = () => {
     const head = b.parentElement;
     if (head.querySelector(".del-confirm")) return;
