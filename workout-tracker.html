@@ -314,7 +314,7 @@ const writeLocal = () => {
 const save = () => { writeLocal(); if (window.cloudPush) window.cloudPush(); };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today = () => ymd(new Date());
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&","<":"<",">":">",'"':"""}[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"\u0026amp;","<":"\u0026lt;",">":"\u0026gt;",'"':"\u0026quot;"}[c]));
 const sortedDesc = () => [...sessions].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
 const nextWorkout = () => { const s = sortedDesc()[0]; return s ? (s.workout === "A" ? "B" : "A") : "A"; };
 const fmtSets = sets => sets.map(s => `${s.w}×${s.r}`).join(", ");
