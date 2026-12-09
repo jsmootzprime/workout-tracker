@@ -69,16 +69,19 @@ function start() {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     popupRedirectResolver: browserPopupRedirectResolver
   });
+  // Long-polling auto-detect helps iOS Safari / proxies where WebChannel streaming silently fails.
+  const baseOpts = { experimentalAutoDetectLongPolling: true };
   let db;
   try {
-    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+    db = initializeFirestore(app, { ...baseOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
   } catch (e) {
-    db = initializeFirestore(app, { localCache: memoryLocalCache() });
+    try { db = initializeFirestore(app, { ...baseOpts, localCache: memoryLocalCache() }); }
+    catch (e2) { db = initializeFirestore(app, { ...baseOpts, localCache: memoryLocalCache() }); }
   }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 
-  let user = null, ref = null, unsub = null, ready = false, lastCloud = null;
+  let user = null, ref = null, unsub = null, ready = false, lastCloud = null, slowTimer = null;
 
   // Popup first: it works in Safari on a tap. If the popup can't open (blocked / Home Screen app), fall back to redirect.
   const signIn = () => {
@@ -94,7 +97,7 @@ function start() {
   };
   const showError = err => {
     const code = (err && err.code) || "";
-    let t = "Sync problem: " + (code || (err && err.message) || "unknown");
+    let t = "Sync problem: " + (code || "error") + (err && err.message ? " - " + String(err.message).slice(0, 140) : "");
     if (code === "auth/unauthorized-domain") t = "Sign-in blocked: add " + location.hostname + " to Firebase Authorized domains.";
     if (code === "auth/configuration-not-found" || code === "auth/operation-not-allowed") t = "Google sign-in isn't turned on yet in Firebase (Authentication > Sign-in method > Google).";
     if (code === "permission-denied") t = "Cloud said no access. Publish the Firestore rules in the Firebase console.";
@@ -121,6 +124,7 @@ function start() {
 
   onAuthStateChanged(auth, u => {
     if (unsub) { unsub(); unsub = null; }
+    clearTimeout(slowTimer);
     user = u; ready = false; lastCloud = null; ref = null;
     if (!u) {
       btn.textContent = "Sign in with Google";
@@ -130,7 +134,10 @@ function start() {
     btn.textContent = "Sign out";
     setStatus("Signed in as " + (u.email || "you") + " · connecting…");
     ref = doc(db, "users", u.uid, "trackers", store.docName);
-    unsub = onSnapshot(ref, { includeMetadataChanges: false }, snap => {
+    // includeMetadataChanges:true is essential: with the local cache the first snapshot is fromCache=true,
+    // and without it the later "confirmed by server" update is never delivered (status stuck on offline).
+    unsub = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+      clearTimeout(slowTimer);
       const cloud = snap.exists() ? fromDoc(snap.data()) : { items: [], deleted: [] };
       lastCloud = cloud;
       const local = normalize(store.get());
@@ -140,7 +147,10 @@ function start() {
       // Upload anything the cloud is missing (first-time migration, or sessions logged while signed out/offline).
       if (fingerprint(merged) !== fingerprint(cloud)) push(merged);
       const offline = snap.metadata.fromCache;
-      setStatus("Signed in as " + (u.email || "you") + (offline ? " · offline, will sync when back online" : " · synced"), offline ? "warn" : "ok");
+      setStatus("Signed in as " + (u.email || "you") + (offline ? " · connecting to cloud…" : " · synced"), offline ? "warn" : "ok");
+      if (offline) {
+        slowTimer = setTimeout(() => setStatus("Signed in as " + (u.email || "you") + " · can't reach the cloud yet" + (navigator.onLine === false ? " (device is offline)" : "") + ", will keep trying. Saved on this device.", "warn"), 12000);
+      }
     }, showError);
   });
 }
