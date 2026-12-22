@@ -510,13 +510,15 @@ const weekStart = d => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDat
 function renderStats() {
   const wk = weekStart(today()), list = sortedDesc();
   const thisWeek = sessions.filter(s => weekStart(s.date) === wk).length;
-  let prog = 0, same = 0;
+  // "Workouts done" counts saved Workout A / Workout B sessions (one per saved session), not individual exercises.
+  const prog = sessions.filter(s => (s.workout === "A" || s.workout === "B") && s.exercises.some(e => e.sets.length)).length;
+  let same = 0;
   list.forEach((s, idx) => s.exercises.forEach(e => { if (!e.sets.length) return; const c = compare(e.sets, priorExercise(e.name, list.slice(idx + 1)));
-    if (c.k === "up") prog++; else if (c.k === "same") same++; }));
+    if (c.k === "same") same++; }));
   document.getElementById("stats").innerHTML = `
     <div class="stat"><b>${thisWeek} / 3</b><span>Sessions this week (Sun–Sat)</span></div>
     <div class="stat"><b>${nextWorkout()}</b><span>Next workout</span></div>
-    <div class="stat"><b>${prog}</b><span>Lifts progressed</span></div>
+    <div class="stat"><b>${prog}</b><span>Workouts done (A or B)</span></div>
     <div class="stat"><b>${same}</b><span>Lifts held the same</span></div>`;
 }
 function renderAll() {
